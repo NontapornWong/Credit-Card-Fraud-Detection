@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  core-site.xml — The most fundamental Hadoop config.
+  Tells every component: "where is the filesystem master (NameNode)?"
+-->
+<configuration>
+    <!-- The default filesystem URI. All HDFS operations go through this address.
+         "namenode" is the Docker container hostname, 9000 is the RPC port. -->
+    <property>
+        <name>fs.defaultFS</name>
+        <value>hdfs://namenode:9000</value>
+    </property>
+</configuration>

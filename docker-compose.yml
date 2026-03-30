@@ -1,0 +1,113 @@
+# ==============================================================================
+# Hadoop Cluster — Docker Compose
+# ==============================================================================
+# This defines a mini Hadoop cluster with 5 containers:
+#
+#   namenode        — The "librarian" of HDFS. Knows where every file block lives.
+#   datanode        — The "shelves". Actually stores the data blocks.
+#   resourcemanager — The "scheduler". Decides which jobs get CPU/memory.
+#   nodemanager     — The "worker". Runs map/reduce tasks assigned by the scheduler.
+#   historyserver   — The "log keeper". Stores completed job history for review.
+#
+# All containers use the same image but start different daemons via HADOOP_ROLE.
+# ==============================================================================
+
+services:
+
+  # ---------- HDFS Layer ----------
+
+  namenode:
+    build: .
+    container_name: namenode
+    hostname: namenode
+    environment:
+      - HADOOP_ROLE=namenode
+    ports:
+      - "9870:9870"   # NameNode Web UI
+      - "9000:9000"   # HDFS RPC
+    volumes:
+      - namenode_data:/hadoop/dfs/name
+      - ./data:/data
+      - ./mapreduce:/mapreduce
+      - ./hive:/hive
+      - ./scripts:/scripts
+    networks:
+      - hadoop_net
+    restart: unless-stopped
+
+  datanode:
+    build: .
+    container_name: datanode
+    hostname: datanode
+    environment:
+      - HADOOP_ROLE=datanode
+    ports:
+      - "9864:9864"   # DataNode Web UI
+    volumes:
+      - datanode_data:/hadoop/dfs/data
+    networks:
+      - hadoop_net
+    depends_on:
+      - namenode
+    restart: unless-stopped
+
+  # ---------- YARN Layer (Resource Management) ----------
+
+  resourcemanager:
+    build: .
+    container_name: resourcemanager
+    hostname: resourcemanager
+    environment:
+      - HADOOP_ROLE=resourcemanager
+    ports:
+      - "8088:8088"   # ResourceManager Web UI
+    networks:
+      - hadoop_net
+    depends_on:
+      - namenode
+    restart: unless-stopped
+
+  nodemanager:
+    build: .
+    container_name: nodemanager
+    hostname: nodemanager
+    environment:
+      - HADOOP_ROLE=nodemanager
+    ports:
+      - "8042:8042"   # NodeManager Web UI
+    networks:
+      - hadoop_net
+    depends_on:
+      - resourcemanager
+    restart: unless-stopped
+
+  # ---------- Job History ----------
+
+  historyserver:
+    build: .
+    container_name: historyserver
+    hostname: historyserver
+    environment:
+      - HADOOP_ROLE=historyserver
+    ports:
+      - "19888:19888" # History Server Web UI
+    networks:
+      - hadoop_net
+    depends_on:
+      - namenode
+      - resourcemanager
+    restart: unless-stopped
+
+# ---------- Shared Network ----------
+# All containers join this network so they can find each other by hostname.
+# When the DataNode connects to "namenode:9000", Docker DNS resolves it.
+networks:
+  hadoop_net:
+    driver: bridge
+
+# ---------- Persistent Volumes ----------
+# Named volumes survive "docker compose down" (but not "docker compose down -v").
+# This means your HDFS data persists between restarts.
+volumes:
+  namenode_data:
+  datanode_data:

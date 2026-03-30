@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  yarn-site.xml — YARN (Yet Another Resource Negotiator) settings.
+  YARN is Hadoop's cluster resource manager. Think of it as the "operating system"
+  of the cluster — it decides which jobs get CPU and memory.
+-->
+<configuration>
+    <!-- Where to find the ResourceManager (the YARN master). -->
+    <property>
+        <name>yarn.resourcemanager.hostname</name>
+        <value>resourcemanager</value>
+    </property>
+
+    <!-- Shuffle service: how MapReduce Reducers fetch intermediate data from Mappers.
+         After Mappers produce output, Reducers need to pull ("shuffle") that data.
+         This auxiliary service handles that transfer. -->
+    <property>
+        <name>yarn.nodemanager.aux-services</name>
+        <value>mapreduce_shuffle</value>
+    </property>
+
+    <!-- Memory allocated to each NodeManager (total available for containers).
+         4096 MB = 4 GB — reasonable for a Docker-based dev cluster. -->
+    <property>
+        <name>yarn.nodemanager.resource.memory-mb</name>
+        <value>4096</value>
+    </property>
+
+    <!-- Maximum memory a single container (mapper or reducer) can request. -->
+    <property>
+        <name>yarn.scheduler.maximum-allocation-mb</name>
+        <value>4096</value>
+    </property>
+
+    <!-- Disable physical memory checking in containers.
+         Docker already manages memory limits, so Hadoop's check can cause
+         false kills. This is a common Docker+Hadoop gotcha. -->
+    <property>
+        <name>yarn.nodemanager.pmem-check-enabled</name>
+        <value>false</value>
+    </property>
+    <property>
+        <name>yarn.nodemanager.vmem-check-enabled</name>
+        <value>false</value>
+    </property>
+</configuration>

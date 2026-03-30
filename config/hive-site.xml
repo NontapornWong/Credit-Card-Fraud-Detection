@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  hive-site.xml — Hive runtime configuration.
+
+  We use an embedded Derby database as the Hive metastore.
+  Derby stores table definitions (schema, location, column types) locally
+  on disk inside the namenode container at /opt/hive_metastore/.
+
+  This is fine for a single-node learning setup. Production clusters use
+  a shared external metastore (MySQL or PostgreSQL) so all nodes can access it.
+-->
+<configuration>
+
+    <!-- Where Hive stores managed table data in HDFS.
+         External tables (which we use) ignore this — they point to their own path. -->
+    <property>
+        <name>hive.metastore.warehouse.dir</name>
+        <value>hdfs://namenode:9000/user/hive/warehouse</value>
+    </property>
+
+    <!-- Derby JDBC connection string. "create=true" initialises the DB on first use. -->
+    <property>
+        <name>javax.jdo.option.ConnectionURL</name>
+        <value>jdbc:derby:/opt/hive_metastore/metastore_db;create=true</value>
+    </property>
+
+    <!-- Derby JDBC driver -->
+    <property>
+        <name>javax.jdo.option.ConnectionDriverName</name>
+        <value>org.apache.derby.jdbc.EmbeddedDriver</value>
+    </property>
+
+    <!-- Disable schema version check so we can run without a strict version lock -->
+    <property>
+        <name>hive.metastore.schema.verification</name>
+        <value>false</value>
+    </property>
+
+    <!-- Suppress Hive startup banner for cleaner output -->
+    <property>
+        <name>hive.cli.print.header</name>
+        <value>true</value>
+    </property>
+
+</configuration>

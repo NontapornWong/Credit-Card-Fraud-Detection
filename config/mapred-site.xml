@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  mapred-site.xml — MapReduce framework settings.
+  Tells Hadoop HOW to run MapReduce jobs (via YARN, not the old standalone mode).
+-->
+<configuration>
+    <!-- Use YARN as the execution framework for MapReduce.
+         Before YARN (Hadoop 1.x), MapReduce had its own resource manager.
+         YARN decouples resource management from the programming model. -->
+    <property>
+        <name>mapreduce.framework.name</name>
+        <value>yarn</value>
+    </property>
+
+    <!-- Where the MapReduce JobHistory server runs.
+         This lets you view completed job logs after they finish. -->
+    <property>
+        <name>mapreduce.jobhistory.address</name>
+        <value>historyserver:10020</value>
+    </property>
+
+    <!-- Web UI for the history server -->
+    <property>
+        <name>mapreduce.jobhistory.webapp.address</name>
+        <value>historyserver:19888</value>
+    </property>
+
+    <!-- Classpath for MapReduce applications.
+         Ensures your MR jobs can find Hadoop libraries at runtime. -->
+    <property>
+        <name>mapreduce.application.classpath</name>
+        <value>/opt/hadoop/share/hadoop/mapreduce/*:/opt/hadoop/share/hadoop/mapreduce/lib/*</value>
+    </property>
+</configuration>

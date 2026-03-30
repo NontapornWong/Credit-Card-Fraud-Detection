@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  hdfs-site.xml — HDFS-specific settings.
+  Controls how data is stored and replicated across the cluster.
+-->
+<configuration>
+    <!-- Replication factor: how many copies of each data block to keep.
+         In production you'd set this to 3 for fault tolerance.
+         We use 1 because we only have a single DataNode in our dev cluster. -->
+    <property>
+        <name>dfs.replication</name>
+        <value>1</value>
+    </property>
+
+    <!-- Where the NameNode stores its metadata (fsimage + edit logs).
+         This is the "brain" of HDFS — it knows which blocks belong to which file. -->
+    <property>
+        <name>dfs.namenode.name.dir</name>
+        <value>/hadoop/dfs/name</value>
+    </property>
+
+    <!-- Where the DataNode stores actual data blocks.
+         This is where your file contents physically live. -->
+    <property>
+        <name>dfs.datanode.data.dir</name>
+        <value>/hadoop/dfs/data</value>
+    </property>
+
+    <!-- Allow the web UI to be accessed from any host (needed for Docker port mapping) -->
+    <property>
+        <name>dfs.namenode.http-address</name>
+        <value>namenode:9870</value>
+    </property>
+</configuration>
